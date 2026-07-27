@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WatermarkPro - 图片水印工具</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="header">
+    <div class="header-inner">
+        <div class="logo">
+            <svg viewBox="0 0 28 28" width="28" height="28"><rect x="2" y="3" width="24" height="22" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="11" r="2.5" fill="currentColor" opacity=".5"/><path d="M3 21l6-7 5 5 3-3 7 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>WatermarkPro</span>
+        </div>
+        <p class="header-tag">纯前端 · 本地处理 · 隐私安全</p>
+    </div>
+</header>
+
+<main class="main">
+    <!-- ======== Upload ======== -->
+    <section class="upload-section" id="uploadSection">
+        <div class="upload-area" id="uploadArea">
+            <svg viewBox="0 0 56 56" width="56" height="56"><path d="M28 8v30M18 18l10-10 10 10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M8 36v12a4 4 0 004 4h32a4 4 0 004-4V36" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>
+            <h2>拖拽图片到此处，或点击上传</h2>
+            <p>支持 JPG / PNG / WebP，可多选</p>
+        </div>
+    </section>
+    <input type="file" id="fileInput" multiple accept="image/*" hidden>
+    <input type="file" id="addMoreInput" multiple accept="image/*" hidden>
+    <input type="file" id="logoInput" accept="image/*" hidden>
+
+    <!-- ======== Workspace ======== -->
+    <section class="workspace" id="workspace" style="display:none">
+
+        <!-- LEFT: Image List -->
+        <div class="panel panel-images">
+            <div class="panel-head">
+                <h3><svg viewBox="0 0 18 18" width="16" height="16"><rect x="1" y="2" width="16" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg> 图片 <span class="badge" id="imgCount">0</span></h3>
+                <div class="hstack gap-2">
+                    <button class="btn-icon" id="addMoreBtn" title="添加更多">＋</button>
+                    <button class="btn-icon text-danger" id="clearAllBtn" title="清空">✕</button>
+                </div>
+            </div>
+            <div class="image-list" id="imageList"></div>
+        </div>
+
+        <!-- MID: Settings (scrollable) -->
+        <div class="panel panel-settings">
+            <div class="panel-head">
+                <h3><svg viewBox="0 0 18 18" width="16" height="16"><path d="M9 2v14M5 5h8M3 9h12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg> 水印设置</h3>
+                <!-- Preset selector -->
+                <select id="presetSelect" class="select-sm" title="快速预设">
+                    <option value="">自定义</option>
+                    <option value="subtle">低调白字平铺</option>
+                    <option value="bold">醒目红字居中</option>
+                    <option value="corner">右下角小字</option>
+                    <option value="logo-center">Logo 居中</option>
+                </select>
+            </div>
+            <div class="settings-scroll" id="settingsScroll">
+
+                <!-- Watermark Type -->
+                <fieldset class="fg">
+                    <legend class="fl">水印类型</legend>
+                    <div class="seg-group" id="wmTypeGroup">
+                        <button class="seg active" data-val="text">文字水印</button>
+                        <button class="seg" data-val="image">图片水印</button>
+                    </div>
+                </fieldset>
+
+                <!-- === Text settings === -->
+                <div id="textSettings">
+                    <!-- Text source -->
+                    <fieldset class="fg">
+                        <legend class="fl">文字来源</legend>
+                        <div class="seg-group" id="txtSrcGroup">
+                            <button class="seg active" data-val="custom">自定义</button>
+                            <button class="seg" data-val="filename">文件名</button>
+                        </div>
+                    </fieldset>
+                    <fieldset class="fg" id="customTextFg">
+                        <legend class="fl">水印文字 <small>（支持多行，回车换行）</small></legend>
+                        <textarea id="wmText" class="fi" rows="2" placeholder="请输入水印文字">WatermarkPro</textarea>
+                    </fieldset>
+
+                    <!-- Font family -->
+                    <fieldset class="fg">
+                        <legend class="fl">字体</legend>
+                        <select id="fontFamily" class="fi">
+                            <option value="sans-serif" style="font-family:sans-serif">默认无衬线</option>
+                            <option value="serif" style="font-family:serif">衬线体</option>
+                            <option value="monospace" style="font-family:monospace">等宽体</option>
+                            <option value="cursive" style="font-family:cursive">手写体</option>
+                            <option value="'PingFang SC','Microsoft YaHei',sans-serif">苹方/微软雅黑</option>
+                            <option value="'SimSun','STSong',serif">宋体</option>
+                            <option value="'KaiTi','STKaiti',serif">楷体</option>
+                        </select>
+                    </fieldset>
+
+                    <!-- Weight & italic -->
+                    <fieldset class="fg">
+                        <legend class="fl">字重 / 样式</legend>
+                        <div class="hstack gap-6">
+                            <select id="fontWeight" class="fi flex-1">
+                                <option value="normal">常规</option>
+                                <option value="bold" selected>粗体</option>
+                                <option value="100">极细 100</option>
+                                <option value="300">细 300</option>
+                                <option value="500">中等 500</option>
+                                <option value="700">粗 700</option>
+                                <option value="900">极粗 900</option>
+                            </select>
+                            <label class="check-label"><input type="checkbox" id="fontItalic"> <em>斜体</em></label>
+                        </div>
+                    </fieldset>
+
+                    <!-- Font size + adaptive -->
+                    <fieldset class="fg">
+                        <legend class="fl">
+                            字体大小
+                            <span class="fv" id="fontSizeVal">48px</span>
+                        </legend>
+                        <input type="range" id="fontSize" class="fr" min="12" max="300" value="48">
+                        <label class="check-label mt-4"><input type="checkbox" id="adaptiveSize"> 按图片比例自适应 <small class="text-muted">（以短边 3% 为基准）</small></label>
+                    </fieldset>
+
+                    <!-- Stroke -->
+                    <fieldset class="fg">
+                        <legend class="fl">
+                            <span>文字描边</span>
+                            <label class="toggle"><input type="checkbox" id="enableStroke"><span class="toggle-track"></span></label>
+                        </legend>
+                    </fieldset>
+                </div>
+
+                <!-- === Image/Logo settings === -->
+                <div id="imageSettings" style="display:none">
+                    <fieldset class="fg">
+                        <legend class="fl">Logo 图片</legend>
+                        <div class="logo-upload-box" id="logoUploadBox">
+                            <div class="logo-preview" id="logoPreview" style="display:none">
+                                <img id="logoPreviewImg" alt="logo">
+                                <button class="btn-icon remove-logo" id="removeLogo" title="移除 Logo">✕</button>
+                            </div>
+                            <button class="btn btn-outline btn-block" id="pickLogoBtn">选择 Logo 图片</button>
+                        </div>
+                    </fieldset>
+                    <fieldset class="fg">
+                        <legend class="fl">
+                            Logo 大小
+                            <span class="fv" id="logoSizeVal">15%</span>
+                        </legend>
+                        <input type="range" id="logoSize" class="fr" min="3" max="60" value="15">
+                    </fieldset>
+                </div>
+
+                <!-- === Common settings === -->
+                <fieldset class="fg">
+                    <legend class="fl">水印颜色</legend>
+                    <div class="hstack gap-8">
+                        <input type="color" id="wmColor" class="fc" value="#ffffff">
+                        <div class="color-presets" id="colorPresets">
+                            <button class="csw active" data-c="#ffffff" style="background:#fff" title="白"></button>
+                            <button class="csw" data-c="#000000" style="background:#000" title="黑"></button>
+                            <button class="csw" data-c="#ff4444" style="background:#ff4444" title="红"></button>
+                            <button class="csw" data-c="#4a90d9" style="background:#4a90d9" title="蓝"></button>
+                            <button class="csw" data-c="#44bb44" style="background:#44bb44" title="绿"></button>
+                            <button class="csw" data-c="#ffaa00" style="background:#ffaa00" title="黄"></button>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="fg">
+                    <legend class="fl">透明度 <span class="fv" id="opacityVal">30%</span></legend>
+                    <input type="range" id="opacity" class="fr" min="5" max="100" value="30">
+                </fieldset>
+
+                <!-- Position -->
+                <fieldset class="fg">
+                    <legend class="fl">位置</legend>
+                    <div class="pos-grid" id="posGrid">
+                        <button class="pg" data-p="top-left">↖</button>
+                        <button class="pg" data-p="top-center">↑</button>
+                        <button class="pg" data-p="top-right">↗</button>
+                        <button class="pg" data-p="center-left">←</button>
+                        <button class="pg active" data-p="center">⊙</button>
+                        <button class="pg" data-p="center-right">→</button>
+                        <button class="pg" data-p="bottom-left">↙</button>
+                        <button class="pg" data-p="bottom-center">↓</button>
+                        <button class="pg" data-p="bottom-right">↘</button>
+                        <button class="pg pg-wide" data-p="tile">⧉ 平铺</button>
+                    </div>
+                </fieldset>
+
+                <fieldset class="fg">
+                    <legend class="fl">旋转角度 <span class="fv" id="rotVal">-30°</span></legend>
+                    <input type="range" id="rotation" class="fr" min="-90" max="90" value="-30">
+                </fieldset>
+
+                <fieldset class="fg" id="spacingFg" style="display:none">
+                    <legend class="fl">平铺间距 <span class="fv" id="spacingVal">120px</span></legend>
+                    <input type="range" id="spacing" class="fr" min="20" max="500" value="120">
+                </fieldset>
+
+                <!-- Divider -->
+                <hr class="divider">
+
+                <!-- Output settings -->
+                <fieldset class="fg">
+                    <legend class="fl">输出格式</legend>
+                    <select id="outputFormat" class="fi">
+                        <option value="auto">保持原格式</option>
+                        <option value="image/jpeg">JPEG</option>
+                        <option value="image/png">PNG</option>
+                        <option value="image/webp">WebP</option>
+                    </select>
+                </fieldset>
+                <fieldset class="fg">
+                    <legend class="fl">输出质量 <span class="fv" id="qualityVal">92%</span></legend>
+                    <input type="range" id="outputQuality" class="fr" min="10" max="100" value="92">
+                </fieldset>
+            </div>
+        </div>
+
+        <!-- RIGHT: Preview -->
+        <div class="panel panel-preview">
+            <div class="panel-head">
+                <h3><svg viewBox="0 0 18 18" width="16" height="16"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="9" cy="9" r="2.5" fill="currentColor" opacity=".4"/></svg> 预览</h3>
+                <div class="hstack gap-4">
+                    <button class="btn-icon" id="prevImg" title="上一张 (←)">‹</button>
+                    <span class="counter" id="previewIdx">1/1</span>
+                    <button class="btn-icon" id="nextImg" title="下一张 (→)">›</button>
+                    <span class="sep">|</span>
+                    <button class="btn-icon" id="zoomOut" title="缩小">−</button>
+                    <span class="counter" id="zoomVal">适应</span>
+                    <button class="btn-icon" id="zoomIn" title="放大">＋</button>
+                    <button class="btn-icon" id="zoomFit" title="适应窗口">⊡</button>
+                    <span class="sep">|</span>
+                    <label class="check-label compact"><input type="checkbox" id="compareToggle"> 对比</label>
+                </div>
+            </div>
+            <div class="preview-viewport" id="previewViewport">
+                <div class="preview-inner" id="previewInner">
+                    <canvas id="cvs"></canvas>
+                    <canvas id="cvsOriginal" style="display:none"></canvas>
+                    <!-- Compare slider -->
+                    <div class="compare-slider" id="compareSlider" style="display:none">
+                        <div class="compare-line"></div>
+                        <div class="compare-handle">
+                            <svg viewBox="0 0 20 20" width="20" height="20"><path d="M6 10l-4 0M14 10l4 0M6 6l-3 4 3 4M14 6l3 4-3 4" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </div>
+                    </div>
+                </div>
+                <div class="preview-empty" id="previewEmpty">
+                    <p>选择左侧图片以预览</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======== Action Bar ======== -->
+    <section class="action-bar" id="actionBar" style="display:none">
+        <div class="action-inner">
+            <span class="action-info" id="actionInfo">0 张图片</span>
+            <div class="hstack gap-8">
+                <button class="btn btn-outline" id="dlCurrent">
+                    <svg viewBox="0 0 18 18" width="16" height="16"><path d="M9 2v10M5 9l4 4 4-4M3 13v2a1 1 0 001 1h10a1 1 0 001-1v-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+                    下载当前
+                </button>
+                <button class="btn btn-primary" id="dlAll">
+                    <svg viewBox="0 0 18 18" width="16" height="16"><path d="M9 2v10M5 9l4 4 4-4M3 13v2a1 1 0 001 1h10a1 1 0 001-1v-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+                    批量下载 (<span id="dlCount">0</span>)
+                </button>
+            </div>
+        </div>
+        <div class="progress-wrap" id="progressWrap" style="display:none">
+            <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+            <span class="progress-txt" id="progressTxt"></span>
+        </div>
+    </section>
+</main>
+
+<div class="toast-box" id="toastBox"></div>
+
+<footer class="footer">
+    <p>WatermarkPro · 所有处理均在本地完成，图片不会上传至任何服务器 · <kbd>←</kbd><kbd>→</kbd> 切换图片 · <kbd>Ctrl+S</kbd> 下载当前</p>
+</footer>
+
+<script src="vendor/jszip/jszip.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

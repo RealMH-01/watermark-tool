@@ -1,0 +1,52 @@
+# Operating-system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Editor and IDE settings
+.vscode/
+.idea/
+*.suo
+*.user
+*.swp
+*.swo
+*~
+
+# Logs, caches, and temporary files
+*.log
+*.tmp
+*.temp
+*.bak
+*.orig
+*.cache
+.cache/
+
+# Local environment and sensitive files
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+*.pfx
+*.p12
+credentials*.json
+secrets.*
+
+# Optional tooling and test artifacts
+node_modules/
+coverage/
+test-results/
+playwright-report/
+blob-report/
+.playwright/
+downloads/
+
+# Future build and packaging outputs
+dist/
+build/
+out/
+*.exe
+*.msi
+*.zip
